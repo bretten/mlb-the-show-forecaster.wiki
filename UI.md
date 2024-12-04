@@ -15,3 +15,6 @@ Conversely, in `development` mode, `CORS` is enabled for ease of development. Yo
 
 ## How is the UI included?
 Whenever the UI's repo has a release created, its CD pipeline uploads the React build files. And then when the gateway app's Docker image is built, it gets the React files for the latest release (can be overridden by specifying a tag) and includes them in the webroot. The gateway app then loads the React files as a static SPA.
+
+# SignalR
+Websockets are used to provide real-time updates about the jobs currently running in each domain. Each domain [publishes the progress](../blob/main/src/GameCards/Apps/MlbTheShowForecaster.GameCards.Apps.MarketplaceWatcher/RealTime/SignalRCommService.cs) of its jobs over its own SignalR hub. The gateway app connects to each domain's SignalR hub, and then [multiplexes](../blob/main/src/Apps/MlbTheShowForecaster.Apps.Gateway/SignalR/SignalRMultiplexer.cs) all the messages into its own SignalR hub that the UI consumes.
