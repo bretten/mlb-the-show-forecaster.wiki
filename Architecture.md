@@ -98,3 +98,5 @@ The `Performance.Application` layer orchestrates how those `PlayerSeasons` get i
 To get all stats for players, it relies on the contract [IPlayerStats](../blob/main/src/Performance/MlbTheShowForecaster.Performance.Application/Services/IPlayerStats.cs). Unlike the `IPerformanceTracker`, the implementation does not reside in the `Application` layer since it relies on external data. 
 
 In comes the `Performance.Infrastructure` layer to define the [implementation](../blob/main/src/Performance/MlbTheShowForecaster.Performance.Infrastructure/Services/MlbApiPlayerStats.cs). This data needs to come from the MLB API and the `Infrastructure` layer is where we add those external dependencies.
+
+![Performance drawio](https://github.com/user-attachments/assets/95d9f4b1-ecdc-4973-b64a-7f1b6f26c86a)
