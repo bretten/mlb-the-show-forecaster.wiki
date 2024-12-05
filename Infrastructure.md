@@ -2,6 +2,8 @@ The application is deployed to [AWS](https://aws.amazon.com/) and is managed usi
 
 # AWS
 
+![Infrastructure drawio](https://github.com/user-attachments/assets/715d46e7-737e-481d-b57c-3147f0f12c66)
+
 ## VPC
 All running instances are placed in a [VPC](../blob/main/infra/vpc) which is split into:
  - `Private Subnet` - Isolated from public access, but can communicate with each other
