@@ -1,0 +1,43 @@
+Plans for the project's future. The following topics should be researched and if there is potential, implemented.
+
+# Order volume
+[#122](https://github.com/bretten/mlb-the-show-forecaster/issues/122)
+
+A player's performance affects their card's ability which affects the card's price. But what about order volume? How much does the frequency of buying/selling a player card affect its price?
+
+* If there is a significant change in price due to sudden bursts of sales, this should be reflected in a `Forecast`'s `demand`
+
+# Inside Edge
+[#250](https://github.com/bretten/mlb-the-show-forecaster/issues/250)
+
+Inside Edge is a service for MLB that looks at matchups between batters and pitchers in the upcoming games, and gives an assessment on performance based on historical performance. MLB The Show takes this inside edge data and applies a small, temporary change to the player card's attributes for the day.
+
+These are often very small, negligible changes and often don't seem to have an effect on price. But is there a certain threshold of change where it is has value?
+
+* Research the existence of a threshold
+* If a card's inside edge passes a certain threshold, their `demand` factor should be updated
+
+# Event eligible cards
+[#251](https://github.com/bretten/mlb-the-show-forecaster/issues/251)
+
+MLB The Show often has special events, where you can only play cards that meet certain criteria like:
+* Creating a team of only right-handed batters
+* Creating a team of players with an `OVR` rating of less than `70`
+
+Normally, many of these cards have little value, but when they become eligible for the event, their value will increase.
+
+* Determine how much their value changes
+* Is there a way to predict which events may happen? Examine historical events and current events (as some events may be themed to something happening in the MLB)
+
+# Player status (a deeper dive)
+Currently the Player domain only examines official, administrative events:
+* A player entering free agency
+* A player becoming inactive due to injury
+* A free agent signing with a team
+
+These are known to affect a card's price -- but what about unofficial, off-the-field drama? If disciplinary action is taken against players, this may slightly affect value.
+
+# Popularity factor
+Does a player being on a winning/popular team that has a lot of optics affect their value? Every time a roster update is rolled out, its not uncommon to see users of the game complaining that a player they thought should have been given a better rating is not included in the update. Based on articles, while there is some algorithm they run each player's stats through, it does seem like there is a [singular force](https://www.mlb.com/news/how-mlb-the-show-rates-players) that may also be giving ratings.
+
+* Research possible trends in this area
