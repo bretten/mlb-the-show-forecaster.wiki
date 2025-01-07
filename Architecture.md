@@ -4,12 +4,36 @@
 - `Event message broker` - Notifies subscribing domains when something important happens
 - `CQRS Mediator` - Enforces a strict set of rules on the logic of the write and read process, but loose coupling between the (command) sender and (query) receiver
 - `Job system` - Work only needs to be done on a schedule
+- `Microserices` - All domains are run in their own microservice
 
 ## What are the domains?
 
  - `PlayerStatus` - The value of a player is determined by whether a player is active or not. This track's a player's status and will notify the system upon any changes.
  - `Performance` - A player must not only play, but their value also scales with their performance. This track's a player's stats and notifies the system when there are improvements or declines.
  - `GameCards` - The player's in-game card representation has both attributes that influence its ability and a price that is directly tied to its demand. This tracks a player's card's value and notifies the system on any changes to ability or cost.
+
+## Ok, so why microservices?
+Conceptually, each domain is independent of each other. They will **grow in their own ways** _at different scales_. In the future, I envision:
+
+ - `PlayerStatus` - Tracking not only player status, but all administrative events. Imagine the case where a player is injured or barred from playing and their card removed from their game -- you could sell all your cards of this player before this happens.
+ - `Performance` - Integrating with [MLB Statcast](https://baseballsavant.mlb.com/) which is a camera and velocity based metric system. This is bigger than `PlayerStatus`.
+ - `GameCards` - Tracking not only the pricing, but the volume of card sales. This domain will get huge fast.
+
+`PlayerStatus` will likely remain very small -- administrative events for less than 2000 players per season. But `Performance` and `GameCards` will be large. Tracking multiple stats for 162 games for all players is a lot. And tracking card sales by the minute for 1440 minutes per day across the whole season is even more.
+
+They also have different dependencies. `PlayerStatus` uses the MLB API, `Performance` would use Statcast, and GameCards uses the MLB The Show API.
+
+So by deploying as independent microservices, I can alleviate some of these points by scaling each separately as needed.
+
+### The case for the monolith
+I think as developers we have a desire to make things that are modular. And also we tend to overestimate the lifespan of a project -- we always envision a project growing into something larger. But sometimes they don't, especially in a rapidly changing business environment.
+
+So why deploy all these separate moving parts when we could just deploy a singular application with far simpler infrastructure? You can save a lot of time by reducing the amount of boilerplate you might write for each separate microservice and possibly reduce complexity. I see nothing wrong with this approach either.
+
+### So which is it?
+The answer is what it always is -- it depends. I would not dedicate myself to either pattern and use only that forever. I would think about the lifespan of the project and any future roadblocks. Will the business want to keep adding features and possibly removing them as plans change?
+
+The good thing about my repo is I could easily switch this to a monolith. Each one of my microservice domains has a dependency class that can easily be moved to a single entrypoint.
 
 ## What does each layer in a domain do?
 - `Domain` - Defines domain/business logic, events, and objects -- the core of the domain and is always **dependency-agnostic**
