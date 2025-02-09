@@ -1,11 +1,15 @@
 Plans for the project's future. The following topics should be researched and if there is potential, implemented.
 
-# ~~Order volume~~ :heavy_check_mark:
+# Order volume
 [#122](https://github.com/bretten/mlb-the-show-forecaster/issues/122)
 
 A player's performance affects their card's ability which affects the card's price. But what about order volume? How much does the frequency of buying/selling a player card affect its price?
 
-* If there is a significant change in price due to sudden bursts of sales, this should be reflected in a `Forecast`'s `demand`
+_Example_: If there is a significant change in price due to sudden bursts of sales, this should be reflected in a `Forecast`'s `demand`
+
+Tasks:
+* ~~Implement order volume tracking~~ :heavy_check_mark:
+* Add a module that calculates correlation between pricing and order volume
 
 # Custom report generation
 Right now, performance scores are based on a pre-determined set of weights in the app's configuration. But in order to **quickly iterate** on different player performance to card price correlations, it would be better if these reports parameters could be quickly adjusted outside of the app configuration.
