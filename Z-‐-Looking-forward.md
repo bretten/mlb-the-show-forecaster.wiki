@@ -11,7 +11,7 @@ Tasks:
 * ~~Implement order volume tracking~~ :heavy_check_mark:
 * Add a module that calculates correlation between pricing and order volume
 
-# Order volume
+# Supercharged players
 [#507](https://github.com/bretten/mlb-the-show-forecaster/issues/507)
 
 Last year, MLB The Show introduced supercharged players, where player cards are given an `OVR` of 99 when they exceptionally performant in a single game. Some of the following examples:
