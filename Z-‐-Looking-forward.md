@@ -11,6 +11,22 @@ Tasks:
 * ~~Implement order volume tracking~~ :heavy_check_mark:
 * Add a module that calculates correlation between pricing and order volume
 
+# Order volume
+[#507](https://github.com/bretten/mlb-the-show-forecaster/issues/507)
+
+Last year, MLB The Show introduced supercharged players, where player cards are given an `OVR` of 99 when they exceptionally performant in a single game. Some of the following examples:
+
+- Hit a walk off
+- Hit multiple home runs
+- Pitched a perfect game or a no-hitter
+
+Since these updates aren't applied immediately after these events happen, the performance domain could check for such occurrences and send domain events when they happen. We can then create a prediction of which players may become supercharged.
+
+Tasks:
+* Track game box scores -- gives an inning-by-inning recap of what happened
+  * Send domain events on special occurrences
+* Consume special occurrence domain events and create a pool of predicted players to become supercharged
+
 # Custom report generation
 Right now, performance scores are based on a pre-determined set of weights in the app's configuration. But in order to **quickly iterate** on different player performance to card price correlations, it would be better if these reports parameters could be quickly adjusted outside of the app configuration.
 
