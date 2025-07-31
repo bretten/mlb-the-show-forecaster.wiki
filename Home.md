@@ -51,7 +51,7 @@ docker compose -f .\docker-compose.yml -f .\docker-compose.demo.yml down
 
 ## Online demo
 Alternatively, there is an [online demo](https://mlb-the-show-forecaster.brettnamba.com/).\
-_From March 2025 (Opening Day) to June 2025, there was nearly a **quarter of a billion listing order rows** in the DB._
+_From March 2025 (Opening Day) to June 2025, there was over a **quarter of a billion listing order rows** in the DB._
 _To reduce the costs of order ingestion, the demo was turned into a static site with data up until **2025-06-06**._
 
 ## Populating data
