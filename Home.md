@@ -49,6 +49,20 @@ To stop it:
 docker compose -f .\docker-compose.yml -f .\docker-compose.demo.yml down
 ```
 
+### Required ports
+The docker compose files expect the following ports to be available:
+ - 54320 (PostgreSQL)
+ - 5672, 15672 (RabbitMQ)
+ - 27017 (MongoDB)
+ - 6379, 8001 (Redis)
+ - 5000 (MLB The Show Forecaster UI)
+
+If needed, you can change them [here](../blob/main/docker-compose.demo.yml).
+
+### Local docker compose demo
+The default URL is http://localhost:5000/ unless you changed the `mlb-the-show-forecaster-gateway` service in the [demo docker compose](../blob/main/docker-compose.demo.yml#L2) file.
+
+
 ## Online demo
 Alternatively, there is an [online demo](https://mlb-the-show-forecaster.brettnamba.com/).\
 _From March 2025 (Opening Day) to June 2025, there was over a **quarter of a billion listing order rows** in the DB._
