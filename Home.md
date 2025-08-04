@@ -57,7 +57,9 @@ The docker compose files expect the following ports to be available:
  - 6379, 8001 (Redis)
  - 5000 (MLB The Show Forecaster UI)
 
-If needed, you can change them [here](../blob/main/docker-compose.demo.yml).
+If needed, you can change them [here](../blob/main/docker-compose.demo.yml). For the `mlb-the-show-forecaster-gateway` service, you need to update **two** places:
+ - `ports` section of the docker compose file
+ - `Urls` environment variable
 
 ### Local docker compose demo
 The default URL is http://localhost:5000/ unless you changed the `mlb-the-show-forecaster-gateway` service in the [demo docker compose](../blob/main/docker-compose.demo.yml#L2) file.
