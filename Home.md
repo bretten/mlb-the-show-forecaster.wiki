@@ -11,10 +11,9 @@ A card's performance in-game is based on the actual player's real-life performan
 ---
 
 # Terms to understand (the ubiquitous language)
-It's important to create a vocabulary of words that carry immediate meaning and concepts to concisely describe the project.
+To quickly define words/phrases to try and make documentation more concise:
 
 ## General terms
-Any term that is often used but does not relate to the domains directly.
 - `in-game` - In the MLB The Show
 - `stubs` - The [in-game currency](https://store.playstation.com/en-us/product/UP9000-PPSA17085_00-STB0050000000000)
 
@@ -23,14 +22,16 @@ Any term that is often used but does not relate to the domains directly.
 - `Card/PlayerCard` - A player in MLB The Show is represented by a card that you can collect. You can have more than one and sell them.
 - `Performance` - A player's stats in batting, pitching and fielding
 - `Marketplace` - The marketplace where you can buy/sell your cards using stubs
+  - `Order` - the purchase/sale of a player card
+  - `(Card) Price` - The value of the card in `stubs`
 - `Forecast` - Forecasts the demand of a `PlayerCard`
 
 ## Application terms
 Relating to the orchestration of the program itself and not domain/business logic
 - `Trend report` - A set of data that compares a player's stats and noteworthy events to their `card`'s price
 - `Gateway/gateway app` - ASP.NET Core app that handles public requests to the internal microservices (deployed in a private network)
-- `Domain app/microservice` - The internal microservice that is run in each domain
-- `MLB API` - The undocumented [MLB Stats API](https://statsapi.mlb.com/)
+- `Domain app/microservice` - The internal microservice app that runs each domain
+- `MLB API` - The **undocumented** [MLB Stats API](https://statsapi.mlb.com/)
 - `MLB The Show API` - The game's [API](https://mlb24.theshow.com/apis/docs/)
 
 ---

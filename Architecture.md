@@ -1,56 +1,52 @@
 # What design patterns are used?
 
-- `Domain driven design` - A logical boundary was set up around any area that would be expanded on
-- `Event message broker` - Notifies subscribing domains when something important happens
-- `CQRS Mediator` - Enforces a strict set of rules on the logic of the write and read process, but loose coupling between the (command) sender and (query) receiver
-- `Job system` - Work only needs to be done on a schedule
-- `Microserices` - All domains are run in their own microservice
+- `Domain driven design` - Breaks the libraries up into logical domains and layers
+- `Event message broker` - Allows the domains to notify each other of events they act on
+- `CQRS Mediator` - Separation of DB write logic and DB read logic
+- `Job system` - Simple job system for scheduling and preventing duplicate jobs (and prevents adding dependencies on something like Hangfire or Quartz)
+- `Microserices` - Allows apps to run separately and scale resources accordingly. For example, `Performance` domain requires more memory than the `PlayerStatus` domain due to the volume of stats per player per day
 
 ## What are the domains?
 
- - `PlayerStatus` - The value of a player is determined by whether a player is active or not. This track's a player's status and will notify the system upon any changes.
- - `Performance` - A player must not only play, but their value also scales with their performance. This track's a player's stats and notifies the system when there are improvements or declines.
- - `GameCards` - The player's in-game card representation has both attributes that influence its ability and a price that is directly tied to its demand. This tracks a player's card's value and notifies the system on any changes to ability or cost.
+- `PlayerStatus` - The value of a player is determined by whether a player is active or not. This track's a player's status and will notify the system upon any changes. For example, if a player is inactivated for some reason, they may not play anymore and their stats will no longer build up over time. The result is a stagnant player card
+- `Performance` - A player's card value scales with their performance. This track's a player's stats and notifies the system when there are improvements or declines.
+- `GameCards` - The player's in-game card representation has both attributes that influence its ability and a price that is directly tied to its demand. This tracks a player's card's value and notifies the system on any changes to ability or cost.
 
 ## Ok, so why microservices?
 Conceptually, each domain is independent of each other. They will **grow in their own ways** _at different scales_. In the future, I envision:
 
- - `PlayerStatus` - Tracking not only player status, but all administrative events. Imagine the case where a player is injured or barred from playing and their card removed from their game -- you could sell all your cards of this player before this happens.
- - `Performance` - Integrating with [MLB Statcast](https://baseballsavant.mlb.com/) which is a camera and velocity based metric system. This is bigger than `PlayerStatus`.
+ - `PlayerStatus` - Tracking not only player status, but all off-field events. Imagine the case where a player is injured or suspended. You could sell all your cards at a profit of this player before this happens.
+ - `Performance` - Integrating with [MLB Statcast](https://baseballsavant.mlb.com/) which would more than double the amount of stats to track.
  - `GameCards` - Tracking not only the pricing, but the volume of card sales. This domain will get huge fast.
 
-`PlayerStatus` will likely remain very small -- administrative events for less than 2000 players per season. But `Performance` and `GameCards` will be large. Tracking multiple stats for 162 games for all players is a lot. And tracking card sales by the minute for 1440 minutes per day across the whole season is even more.
+`PlayerStatus` will likely remain very small since there are ~2000 players yearly. But `Performance` and `GameCards` will always be large. Tracking multiple stats for 162 games for all players is a lot. And tracking card sales by the minute for 1440 minutes per day across the whole season is even more.
 
-They also have different dependencies. `PlayerStatus` uses the MLB API, `Performance` would use Statcast, and GameCards uses the MLB The Show API.
-
-So by deploying as independent microservices, I can alleviate some of these points by scaling each separately as needed.
+Additionally, each domain has their own dependencies: `PlayerStatus` uses the MLB API, `Performance` would use Statcast, and GameCards uses the MLB The Show API. No need to add Statcast to `PlayerStatus` if it is not used.
 
 ### The case for the monolith
-I think as developers we have a desire to make things that are modular. And also we tend to overestimate the lifespan of a project -- we always envision a project growing into something larger. But sometimes they don't, especially in a rapidly changing business environment.
+I think as developers we have a desire to make things that are modular. And building off of that, we will try to anticipate what the project may become. So we will always "plan for future changes". But sometimes the project scope changes so much, it negates all previous work, especially in a rapidly changing business environment.
 
-So why deploy all these separate moving parts when we could just deploy a singular application with far simpler infrastructure? You can save a lot of time by reducing the amount of boilerplate you might write for each separate microservice and possibly reduce complexity. I see nothing wrong with this approach either.
+So why go through the trouble of creating domain boundaries and separating everything, just to go through the extra step of adding abstraction between them so they can communicate? Complexity could be reduced if you build everything within the same "logical bounds". I see nothing wrong with this approach either.
 
 ### So which is it?
-The answer is what it always is -- it depends. I would not dedicate myself to either pattern and use only that forever. I would think about the lifespan of the project and any future roadblocks. Will the business want to keep adding features and possibly removing them as plans change?
+I will always answer this as: "it depends". I would not dedicate myself to either pattern and use only that forever. I would think about the lifespan of the project and any future roadblocks. Will the business want to keep adding features and possibly removing them as plans change?
 
 The good thing about my repo is I could easily switch this to a monolith. Each one of my microservice domains has a dependency class that can easily be moved to a single entrypoint.
 
 ## What does each layer in a domain do?
-- `Domain` - Defines domain/business logic, events, and objects -- the core of the domain and is always **dependency-agnostic**
-- `Application` - Services and contracts that define how each component of the program interact with each other
-- `Infrastructure` - Implementations of any contracts that rely on external dependencies
+- `Domain` - Where the business/domain logic, events and entities lives. I try to make this as **dependency-agnostic** as possible. The fewer nuget packages, the better
+- `Application` - It orchestrates the main parts of the domain layer into services that can be executed during runtime
+- `Infrastructure` - Implementations of contracts in the Domain/Application layer that rely on external dependencies
 
 ## Let's see some of the domain objects
 
 ### Entities
-Domain objects that are uniquely identifiable and are mutable -- like an MLB player.
  - [Player](../blob/main/src/PlayerStatus/MlbTheShowForecaster.PlayerStatus.Domain/Players/Entities/Player.cs) - An MLB player
  - [PlayerSeason](../blob/main/src/Performance/MlbTheShowForecaster.Performance.Domain/PlayerSeasons/Entities/PlayerStatsBySeason.cs) - A player's performance for a season that changes as the season progresses
- - [PlayerCard](../blob/main/src/GameCards/MlbTheShowForecaster.GameCards.Domain/Cards/Entities/PlayerCard.cs) - Represents a player with attributes that affects their in-game ability
+ - [PlayerCard](../blob/main/src/GameCards/MlbTheShowForecaster.GameCards.Domain/Cards/Entities/PlayerCard.cs) - Represents a player within MLB The Show with attributes that affects their in-game ability
 
-### Value objects
-Immutable domain objects that represent an unchanging value. Some examples from the project are:
-- [CalculatedStat](../blob/main/src/Common/MlbTheShowForecaster.Common.Domain/ValueObjects/CalculatedStat.cs) - An MLB stat whose underlying value is determined by a **calculation**
+### Value objects (a small selection)
+- [CalculatedStat](../blob/main/src/Common/MlbTheShowForecaster.Common.Domain/ValueObjects/CalculatedStat.cs) - An MLB stat whose value is determined by a **calculation**
 - [OnBasePercentage](../blob/main/src/Performance/MlbTheShowForecaster.Performance.Domain/Statistics/ValueObjects/Batting/OnBasePercentage.cs) - Derived from `CalculatedStat`. Equal to `(Hits + Walks + HitByPitches) / (AtBats + Walks + HitByPitches + SacrificeFlies)`
 - [BattingStats](../blob/main/src/Performance/MlbTheShowForecaster.Performance.Domain/Statistics/ValueObjects/Batting/BattingStats.cs) - All batting stats
 

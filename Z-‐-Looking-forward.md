@@ -20,10 +20,10 @@ Last year, MLB The Show introduced supercharged players, where player cards are 
 - Hit multiple home runs
 - Pitched a perfect game or a no-hitter
 
-Since these updates aren't applied immediately after these events happen, the performance domain could check for such occurrences and send domain events when they happen. We can then create a prediction of which players may become supercharged.
+Every night after all MLB games have finished for the day, player stats can be checked to see if any match a checklist of "supercharge" events. MLB The Show can take upwards of a couple of days to apply a supercharge, so a prediction can be made before.
 
 Tasks:
-* Track game box scores -- gives an inning-by-inning recap of what happened
+* Inning-by-inning recap of what happened
   * Send domain events on special occurrences
 * Consume special occurrence domain events and create a pool of predicted players to become supercharged
 
@@ -39,7 +39,7 @@ Inside Edge is a service for MLB that looks at matchups between batters and pitc
 
 These are often very small, negligible changes and often don't seem to have an effect on price. But is there a certain threshold of change where it is has value?
 
-* Research the existence of a threshold
+* ~~Research the existence of a threshold~~
 * If a card's inside edge passes a certain threshold, their `demand` factor should be updated
 
 # Event eligible cards
@@ -51,8 +51,8 @@ MLB The Show often has special events, where you can only play cards that meet c
 
 Normally, many of these cards have little value, but when they become eligible for the event, their value will increase.
 
-* Determine how much their value changes
-* Is there a way to predict which events may happen? Examine historical events and current events (as some events may be themed to something happening in the MLB)
+* ~~Determine how much their value changes~~
+* Is there a way to predict which events may happen? **Examine historical events and current events** (as some events may be themed to something happening in the MLB)
 
 # Player status (a deeper dive)
 Currently the Player domain only examines official, administrative events:
@@ -60,9 +60,16 @@ Currently the Player domain only examines official, administrative events:
 * A player becoming inactive due to injury
 * A free agent signing with a team
 
-These are known to affect a card's price -- but what about unofficial, off-the-field drama? If disciplinary action is taken against players, this may slightly affect value.
+These are known to affect a card's price? If disciplinary action is taken against players for off-field behavior, this may slightly affect value. Especially in the case if a player is banned from playing for a certain period of time. No playtime means no stats and a stagnant player card.
 
 # Popularity factor
 Does a player being on a winning/popular team that has a lot of optics affect their value? Every time a roster update is rolled out, its not uncommon to see users of the game complaining that a player they thought should have been given a better rating is not included in the update. Based on articles, while there is some algorithm they run each player's stats through, it does seem like there is a [singular force](https://www.mlb.com/news/how-mlb-the-show-rates-players) that may also be giving ratings.
 
 * Research possible trends in this area
+
+# Integrating MLB Statcast
+[MLB Statcast](https://baseballsavant.mlb.com/) is a relatively new form of player ability measurement. Rather than measuring outcome stats (what happens in a game), this has a stronger correlation to a player's physical ability by measuring actual speeds such as hit velocity and sprint speed using MLB cameras.
+
+MLB The Show doesn't directly expose their algorithm to compute player attributes in-game but I would expect they use it in some form...
+
+* Research any possible use of MLB Statcast
